@@ -1,0 +1,87 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../src/autoload.php';
+
+use BlackCat\Usage\Config\UsageConfig;
+use BlackCat\Usage\UsageService;
+
+$configPath = $argv[1] ?? getenv('BLACKCAT_USAGE_CONFIG') ?? __DIR__ . '/../config/example.usage.php';
+$command = $argv[2] ?? 'help';
+$args = array_slice($argv, 3);
+
+$config = UsageConfig::fromFile($configPath);
+$service = UsageService::boot($config);
+
+match ($command) {
+    'ingest' => ingestCommand($service, $args),
+    'aggregate' => aggregateCommand($service),
+    'export' => exportCommand($service, $args),
+    'help' => printHelp(),
+    default => printHelp(1),
+};
+
+function ingestCommand(UsageService $service, array $args): void
+{
+    $json = $args[0] ?? null;
+    if ($json === null) {
+        fwrite(STDERR, "Usage: usage <config> ingest '{\"component_id\":\"foo\",\"tenant_id\":\"bar\"}'\n");
+        exit(1);
+    }
+
+    $payload = json_decode($json, true);
+    if (!is_array($payload)) {
+        fwrite(STDERR, "Invalid JSON payload\n");
+        exit(1);
+    }
+
+    $event = $service->ingest($payload);
+    echo json_encode($event, JSON_PRETTY_PRINT) . PHP_EOL;
+}
+
+function aggregateCommand(UsageService $service): void
+{
+    $snapshot = $service->aggregator()->revenueSnapshot();
+    if ($snapshot === []) {
+        echo "No events recorded yet.\n";
+        return;
+    }
+
+    foreach ($snapshot as $row) {
+        echo sprintf(
+            "%s | tenants:%d | events:%d | avg:%0.2f\n",
+            $row['component_id'],
+            $row['tenants'],
+            $row['events'],
+            $row['avg_per_tenant']
+        );
+    }
+}
+
+function exportCommand(UsageService $service, array $args): void
+{
+    $format = $args[0] ?? 'ndjson';
+    if ($format === 'revenue') {
+        echo $service->exporter()->exportRevenueSnapshot() . PHP_EOL;
+        return;
+    }
+
+    echo $service->exporter()->exportEvents($format) . PHP_EOL;
+}
+
+function printHelp(int $code = 0): never
+{
+    echo <<<TXT
+Usage Telemetry CLI
+
+Commands:
+  usage <config> ingest '{"component_id":"identity-consent-card","tenant_id":"acme"}'
+  usage <config> aggregate
+  usage <config> export [ndjson|json|revenue]
+
+Env vars:
+  BLACKCAT_USAGE_CONFIG – cesta k konfiguraci (pokud nechcete předávat jako první parametr)
+TXT;
+    exit($code);
+}

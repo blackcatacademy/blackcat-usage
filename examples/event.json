@@ -1,0 +1,11 @@
+{
+  "component_id": "identity-consent-card",
+  "tenant_hash": "sha256:7f2e4d...",
+  "event": "usage",
+  "count": 12,
+  "timestamp": 1735747200,
+  "metadata": {
+    "region": "eu",
+    "plan": "enterprise"
+  }
+}

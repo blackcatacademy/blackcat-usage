@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UsageEvent",
+  "type": "object",
+  "required": ["component_id", "tenant_hash", "event", "count", "timestamp"],
+  "properties": {
+    "component_id": { "type": "string" },
+    "tenant_hash": { "type": "string", "description": "HMAC/SHA hash of tenant/project identifier" },
+    "event": { "type": "string", "enum": ["install", "usage", "trial", "upgrade"] },
+    "count": { "type": "integer", "minimum": 1 },
+    "timestamp": { "type": "integer", "description": "Unix epoch seconds" },
+    "metadata": {
+      "type": "object",
+      "description": "Optional key/value pairs (non-PII)",
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    }
+  }
+}

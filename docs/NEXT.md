@@ -1,5 +1,5 @@
 # Next Steps
-- Wire `bin/usage` do GitHub Action / CI smoke test (validate schema).
-- Přidat HTTP ingestion endpoint (`/usage/events`) se stejnou logikou jako CLI.
-- Exportovat snapshot přímo do `blackcat-payout` (signed webhook nebo s3 upload).
-- Napojit anonymizovaná data na `blackcat-insights` (dashboard pro autory komponent).
+- Add dedicated CI (phpunit/phpstan) and expand coverage tests.
+- Add HTTP ingestion endpoint (`/usage/events`) with the same semantics as the CLI.
+- Export snapshot directly to `blackcat-payout` (signed webhook or S3 upload).
+- Feed anonymized data into `blackcat-insights` (dashboard for component authors).

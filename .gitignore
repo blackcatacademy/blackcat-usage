@@ -1,0 +1,19 @@
+# Generated data / telemetry outputs
+data/*.ndjson
+var/*.ndjson
+var/*.prom
+
+# PHP tooling (future)
+vendor/
+.phpunit.cache/
+.phpunit.result.cache
+var/phpstan/
+
+# IDE/editor
+.idea/
+.vscode/
+
+# OS / misc
+.DS_Store
+Thumbs.db
+

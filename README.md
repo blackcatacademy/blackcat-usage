@@ -1,32 +1,35 @@
 # BlackCat Usage & Telemetry
 
-Repo pro anonymizované sledování komponent (FE addons, marketplace items) a agregaci statistik. Pracuje s `blackcat-observability`, `blackcat-analytics`, `blackcat-marketplace`.
+Anonymized usage telemetry for BlackCat modules (frontend addons, marketplace items) with aggregation for revenue sharing. Designed to integrate with `blackcat-observability`, `blackcat-analytics`, and `blackcat-marketplace`.
 
 ## Stage 1 – Foundation ✅
 
-- **Konfigurace** – `config/example.usage.php` podporuje `${env:}` / `${file:}` a profily z `blackcat-config`, definuje úložiště, tajemství pro hashování tenantů a Prometheus výstup.
-- **Runtime / CLI** – `bin/usage <config>` poskytuje `ingest`, `aggregate`, `export`. Události se ukládají do NDJSON souboru, exporty generují snapshot pro payout.
-- **Telemetry** – `UsageMetrics` zapisuje počty událostí do `var/metrics.prom` (`usage_events_total`, `usage_component_*`).
-- **Testing** – `tests/SmokeTest.php` ověřuje ingest + agregaci se snapshotem.
-- Sběr telemetry events (GDPR friendly)
-- Hashing/anonymization pipeline
-- API pro revenue share engine
+- **Config** – `config/example.usage.php` supports `${env:}` / `${file:}` and profiles via `blackcat-config` (storage path, tenant hashing secret, Prometheus output).
+- **Storage** – append-only NDJSON event store (`data/usage.ndjson` by default).
+- **Aggregation** – `UsageAggregator` computes per-component totals (tenants/events/avg) for payout/revenue engines.
+- **Export** – `UsageExporter` exports raw events (`json`, `ndjson`) or revenue snapshot (`revenue`).
+- **Telemetry** – `UsageMetrics` writes counters to `var/metrics.prom`.
+- **Testing** – `tests/SmokeTest.php` validates ingest + aggregation.
 
-## Jak to funguje
-1. `bin/usage ingest` zavolá `UsageService`, který pomocí `Ingestor` normalizuje payload (hash tenant, očistí metadata).
-2. Událost se uloží do append-only NDJSON (`data/usage.ndjson`) přes `Storage\EventStore`.
-3. `UsageAggregator` počítá souhrny pro komponenty (počty tenantů, eventů, průměr) – používá marketplace / payout vrstva.
-4. `UsageExporter` dokáže vyexportovat raw events (`json`, `ndjson`) nebo revenue snapshot (`--format=revenue`).
+## How it works
+1. `UsageService::ingest()` normalizes payload (hashes tenant id, sanitizes metadata).
+2. The normalized event is appended to NDJSON (`data/usage.ndjson`) via `Storage\EventStore`.
+3. `UsageAggregator` computes rollups (tenants, events, avg per tenant) per component.
+4. `UsageExporter` can export raw events (`json`, `ndjson`) or the revenue snapshot.
 
 ```bash
+# Optional: point at a specific config file
 export BLACKCAT_USAGE_CONFIG=blackcat-usage/config/example.usage.php
 
-# ingest jednoho eventu
-php bin/usage $BLACKCAT_USAGE_CONFIG ingest '{"component_id":"identity-consent-card","tenant_id":"acme","count":5}'
+# CLI lives in blackcat-cli (this repo ships only the manifest blackcat-cli.json)
+php blackcat-cli/bin/blackcat usage ingest '{"component_id":"identity-consent-card","tenant_id":"acme","count":5}'
 
-# agregace pro payout engine
-php bin/usage $BLACKCAT_USAGE_CONFIG aggregate
+# revenue snapshot (for payout engine)
+php blackcat-cli/bin/blackcat usage aggregate
 
-# export feedu pro blackcat-payout
-php bin/usage $BLACKCAT_USAGE_CONFIG export revenue > snapshot.json
+# export snapshot for blackcat-payout
+php blackcat-cli/bin/blackcat usage export revenue > snapshot.json
+
+# coverage summary (contexts/events)
+php blackcat-cli/bin/blackcat usage coverage --table --top=20
 ```

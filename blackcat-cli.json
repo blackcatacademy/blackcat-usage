@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "component": {
+    "id": "blackcat-usage",
+    "name": "BlackCat Usage",
+    "description": "Anonymized usage telemetry (ingestion + aggregation) for marketplace modules and revenue sharing.",
+    "homepage": "https://github.com/blackcatacademy/blackcat-usage",
+    "composer_package": "blackcatacademy/blackcat-usage"
+  },
+  "cli": {
+    "entrypoints": [
+      {
+        "id": "usage",
+        "command": "usage",
+        "summary": "Usage telemetry tooling (ingest, aggregate, export, coverage).",
+        "type": "builtin"
+      }
+    ]
+  }
+}
+

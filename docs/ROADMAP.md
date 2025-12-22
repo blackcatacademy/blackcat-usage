@@ -4,7 +4,7 @@
 - Define anonymized payload (component_id, tenant_hash, frequency).
 
 ## Stage 2 – Aggregation pipeline
-- Batch jobs storing stats in analytics store. ✅ `UsageService` + `UsageAggregator` + CLI feed pro snapshot.
+- Batch jobs storing stats in analytics store. ✅ `UsageService` + `UsageAggregator` + CLI feed for snapshots.
 
 ## Stage 3 – Revenue API
 - Provide usage metrics to marketplace payout engine.
@@ -18,4 +18,3 @@
 - Ship AI-ready manifests/tutorials enabling GPT installers to compose blackcat-usage stacks autonomously.
 - Add self-healing + policy feedback loops leveraging blackcat-agent, blackcat-governance, and marketplace signals.
 - Feed anonymized adoption data to blackcat-usage and reward contributors via blackcat-payout.
-

@@ -31,6 +31,15 @@ final class UsageConfig
         return new self(self::resolve($payload, $profileEnv));
     }
 
+    /**
+     * @param array<string,mixed> $payload
+     */
+    public static function fromArray(array $payload): self
+    {
+        $profileEnv = self::loadProfileEnv($payload);
+        return new self(self::resolve($payload, $profileEnv));
+    }
+
     public function storagePath(): string
     {
         return (string) ($this->payload['storage_path'] ?? (__DIR__ . '/../../data/usage.ndjson'));

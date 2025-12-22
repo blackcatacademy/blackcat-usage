@@ -1,11 +1,11 @@
 # Usage API / Integration
 
-| Endpoint / Flow | Popis | Spotřebitel |
+| Flow | Description | Consumer |
 | --- | --- | --- |
-| `UsageService::ingest()` | přijme raw payload (component_id, tenant_id, event, metadata) a vrátí normalizovanou událost | `blackcat-marketplace`, `blackcat-frontend` |
-| `UsageAggregator::revenueSnapshot()` | spočítá tenants/events pro jednotlivé komponenty | `blackcat-payout`, `blackcat-commerce` |
-| `UsageExporter::exportEvents('ndjson')` | generuje feed pro dlouhodobý storage / analytics | `blackcat-analytics` |
-| `UsageExporter::exportRevenueSnapshot()` | JSON pro payout pipeline | `blackcat-payout` |
+| `UsageService::ingest()` | Accepts a raw payload (`component_id`, `tenant_id`, event/meta) and returns a normalized event (tenant hashed). | `blackcat-marketplace`, `blackcat-frontend` |
+| `UsageAggregator::revenueSnapshot()` | Computes tenants/events rollups per component. | `blackcat-payout`, `blackcat-commerce` |
+| `UsageExporter::exportEvents('ndjson')` | Generates a raw feed for long-term storage / analytics. | `blackcat-analytics` |
+| `UsageExporter::exportRevenueSnapshot()` | JSON snapshot for payout pipeline. | `blackcat-payout` |
 
 ### Event payload (normalized)
 ```json
@@ -23,5 +23,5 @@
 ```
 
 ### Storage
-- NDJSON soubor (`data/usage.ndjson`) slouží jako staging. Lze snadno připojit na S3/GCS (stačí přemapovat `USAGE_STORAGE` na FIFO nebo mounted path).
-- Batch export `usage export revenue` se spouští CRONem (např. `blackcat-scheduler`) a posílá snapshot do `blackcat-payout`.
+- NDJSON file (`data/usage.ndjson`) is a staging/log-structured store. You can mount it to persistent storage or replace the backend later.
+- Batch export (`blackcat usage export revenue`) can be run from cron (e.g. `blackcat-scheduler`) and delivered to `blackcat-payout`.
